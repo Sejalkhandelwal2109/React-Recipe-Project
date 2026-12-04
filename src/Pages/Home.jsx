@@ -1,17 +1,19 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 import RecipeCard from '../Components/RecipeCards';
+import useLoading from '../Hooks/useLoading';
 
 function Home() {
 
   const [recipes, setRecipes] = useState([])
-  const [loader, setLoader] = useState(true)
+  // const [loader, setLoader] = useState(true)
   const [total, setTotal] = useState(0)
   const [errorMsg, setErrorMsg] = useState("")
   const [searchquery, setSearchQuery] = useState("")
+  const {loading , startLoading , stopLoading} = useLoading()
 
   async function fetchrecipes(skipCount, query) {
-    setLoader(true)
+    startLoading()
     let url = `https://dummyjson.com/recipes?limit=6&skip=${skipCount}`
     if (query) {
       url = `https://dummyjson.com/recipes/search?limit=6&skip=${skipCount}&q=${query}`
@@ -27,7 +29,7 @@ function Home() {
     } catch (error) {
       setErrorMsg("Please try again later...")
     }
-    setLoader(false)
+    stopLoading()
 
 
   }
@@ -72,9 +74,9 @@ function Home() {
         </button>
       </form>
       {
-        loader && <p className='text-center py-6 text-muted'>Loading...</p>
+        loading && <p className='text-center py-6 text-muted'>Loading...</p>
       }
-      {!loader && recipes.length === 0 && <p className='text-center py-6 text-muted'>{`No recipes found for ${searchquery}`}</p>}
+      {!loading && recipes.length === 0 && <p className='text-center py-6 text-muted'>{`No recipes found for ${searchquery}`}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {recipes.map((recipe) => (
